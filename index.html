@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPark Pro - Advanced Parking Management System</title>
+    <meta name="description" content="A premium glassmorphic dashboard for real-time smart parking slot management, pre-booking, and activity tracking.">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- --- HEADER --- -->
+    <header>
+        <div class="logo-container">
+            <div class="logo-icon">
+                <!-- Custom Parking P SVG -->
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 11h-3v4H8V7h5c1.66 0 3 1.34 3 3s-1.34 3-3 3zm-3-2h3c.55 0 1-.45 1-1s-.45-1-1-1h-3v2z" />
+                </svg>
+            </div>
+            <div class="logo-text">
+                <h1>SmartPark Pro</h1>
+                <span>Parking IoT System</span>
+            </div>
+        </div>
+
+        <div class="header-controls">
+            <!-- Simulator Indicator Toggle -->
+            <div class="simulator-indicator" id="sim-indicator-toggle">
+                <span class="dot"></span>
+                <span id="sim-status-text">Traffic Simulator: OFF</span>
+            </div>
+
+            <!-- Live Clock Card -->
+            <div class="live-time-card">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <span id="live-time">12:00:00 PM</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- --- MAIN GRID LAYOUT --- -->
+    <main class="app-grid">
+
+        <!-- --- LEFT SIDEBAR (STATS & SYSTEM CONTROL) --- -->
+        <aside class="sidebar-left">
+            
+            <!-- Dashboard Stats -->
+            <div class="glass-card">
+                <h3 class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+                    Live Analytics
+                </h3>
+                <div class="stats-container">
+                    
+                    <div class="stat-item total">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Total Capacity</span>
+                            <span class="stat-val" id="stat-total">24</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-item available">
+                        <div class="stat-icon">🟢</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Available Slots</span>
+                            <span class="stat-val" id="stat-available">24</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-item occupied">
+                        <div class="stat-icon">🔴</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Occupied Slots</span>
+                            <span class="stat-val" id="stat-occupied">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-item reserved">
+                        <div class="stat-icon">🟡</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Pre-Booked Slots</span>
+                            <span class="stat-val" id="stat-reserved">0</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-item revenue">
+                        <div class="stat-icon">💸</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Live Revenue</span>
+                            <span class="stat-val" id="stat-revenue">$0.00</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Occupancy Rate Circular Progress -->
+            <div class="glass-card occupancy-ring-card">
+                <h3 class="section-title" style="width: 100%;">Occupancy Rate</h3>
+                <div class="progress-ring-container">
+                    <svg class="progress-ring" width="120" height="120">
+                        <circle class="progress-ring__circle" stroke="rgba(255, 255, 255, 0.05)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                        <circle id="occupancy-progress-circle" class="progress-ring__circle" stroke="var(--accent)" stroke-width="8" stroke-dasharray="314.16" stroke-dashoffset="314.16" fill="transparent" r="50" cx="60" cy="60" stroke-linecap="round"/>
+                    </svg>
+                    <div class="progress-text">
+                        <span id="occupancy-percentage">0%</span>
+                        <span>Filled</span>
+                    </div>
+                </div>
+                <p class="sim-description" style="margin-top: 0.5rem;" id="occupancy-helper-text">Lot is empty. Ready for arrivals.</p>
+            </div>
+
+            <!-- Simulator settings -->
+            <div class="glass-card sim-controls-card">
+                <h3 class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    Traffic Simulator
+                </h3>
+                <p class="sim-description">
+                    Activate the AI simulator to generate dynamic car traffic, mock check-ins, reservations, and real-time revenue collection.
+                </p>
+                <button class="btn btn-primary" id="btn-toggle-sim">
+                    <span id="sim-btn-text">Launch Simulator</span>
+                </button>
+                
+                <div class="admin-settings-panel" style="margin-top: 0.5rem;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="sim-speed">Simulation Speed (Interval)</label>
+                        <select id="sim-speed" class="form-input" style="padding: 0.4rem 0.6rem; font-size: 0.78rem;">
+                            <option value="6000">Normal (6s intervals)</option>
+                            <option value="3000">Fast (3s intervals)</option>
+                            <option value="12000">Slow (12s intervals)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- --- CENTER MAIN LAYOUT (LOT GRID) --- -->
+        <section class="main-content">
+            
+            <!-- Controls, Search, Filter Header -->
+            <div class="glass-card controls-bar">
+                
+                <!-- Search -->
+                <div class="search-wrapper">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" id="slot-search" placeholder="Search Slot, Vehicle Plate or Guest Name...">
+                </div>
+
+                <!-- Live Filters -->
+                <div class="filter-group">
+                    <select id="slot-type-filter" class="form-input" style="padding: 0.5rem; font-size: 0.8rem; background: rgba(15, 19, 38, 0.8);">
+                        <option value="all">All Types</option>
+                        <option value="general">General Slots Only</option>
+                        <option value="ev">EV Charger Slots</option>
+                        <option value="vip">VIP/Disabled Reserved</option>
+                    </select>
+
+                    <select id="slot-status-filter" class="form-input" style="padding: 0.5rem; font-size: 0.8rem; background: rgba(15, 19, 38, 0.8);">
+                        <option value="all">All Statuses</option>
+                        <option value="available">Available</option>
+                        <option value="occupied">Occupied</option>
+                        <option value="reserved">Pre-Booked</option>
+                        <option value="maintenance">Maintenance</option>
+                    </select>
+                </div>
+
+                <!-- Section/Floor tabs -->
+                <div class="floor-tabs">
+                    <button class="tab-btn active" data-floor="all">All Zones</button>
+                    <button class="tab-btn" data-floor="A">Zone A</button>
+                    <button class="tab-btn" data-floor="B">Zone B</button>
+                    <button class="tab-btn" data-floor="C">Zone C</button>
+                </div>
+
+            </div>
+
+            <!-- Parking Lot Visual Grid Card -->
+            <div class="glass-card parking-lot-view">
+                <h3 class="section-title" style="margin-bottom: 0.5rem;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    Real-time Parking Space Grid
+                </h3>
+
+                <!-- Grid Legend -->
+                <div class="lot-legend">
+                    <div class="legend-item">
+                        <div class="legend-color available"></div>
+                        <span>Available</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color occupied"></div>
+                        <span>Occupied</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color reserved"></div>
+                        <span>Pre-Booked</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color maintenance"></div>
+                        <span>Maintenance</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color ev"></div>
+                        <span>⚡ EV Charger</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color vip"></div>
+                        <span>⭐ VIP / Disabled</span>
+                    </div>
+                </div>
+
+                <!-- The Interactive Parking Grid -->
+                <div class="parking-grid" id="parking-slots-grid">
+                    <!-- Javascript will render parking slots here dynamically -->
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- --- RIGHT SIDEBAR (BOOKING FORM & SESSION MONITOR) --- -->
+        <aside class="sidebar-right">
+            
+            <!-- Quick Pre-Booking Form -->
+            <div class="glass-card">
+                <h3 class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    Manual Reservation / Check-In
+                </h3>
+                
+                <form id="booking-form" autocomplete="off">
+                    <div class="form-group">
+                        <label for="plate-input">Vehicle License Plate *</label>
+                        <input type="text" id="plate-input" class="form-input" placeholder="e.g. MH-12-AB-1234" required style="text-transform: uppercase;">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="name-input">Driver Name / Guest *</label>
+                        <input type="text" id="name-input" class="form-input" placeholder="e.g. John Doe" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="slot-type-select">Slot Type Required</label>
+                            <select id="slot-type-select" class="form-input">
+                                <option value="general">General Space</option>
+                                <option value="ev">⚡ EV charging</option>
+                                <option value="vip">⭐ VIP / Disabled</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="duration-input">Duration (Hours)</label>
+                            <input type="number" id="duration-input" class="form-input" min="1" max="24" value="2" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row" style="margin-top: 0.5rem; gap: 0.5rem;">
+                        <button type="submit" class="btn btn-primary" id="btn-submit-checkin" style="flex: 1;">
+                            Instant Park
+                        </button>
+                        <button type="button" class="btn btn-accent" id="btn-submit-prebook" style="flex: 1;">
+                            Pre-Book (Reserve)
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Active Sessions Monitor -->
+            <div class="glass-card" style="flex: 1; display: flex; flex-direction: column;">
+                <h3 class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    Active Parking Sessions
+                </h3>
+                
+                <!-- Live scrolling container of active cars -->
+                <div class="active-sessions-list" id="active-sessions-container">
+                    <!-- Dynamic rendering by app.js -->
+                    <div class="empty-state">
+                        No active vehicles parked in the lot.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Administration Config Panel -->
+            <div class="glass-card">
+                <h3 class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    Pricing Settings
+                </h3>
+                <div class="admin-settings-panel">
+                    <div class="admin-grid">
+                        <div class="form-group">
+                            <label>Base Rate/hr</label>
+                            <input type="number" id="cfg-base-rate" class="form-input" style="padding: 0.4rem 0.5rem;" value="5" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>EV Charging/hr</label>
+                            <input type="number" id="cfg-ev-rate" class="form-input" style="padding: 0.4rem 0.5rem;" value="7" min="1">
+                        </div>
+                    </div>
+                    <div class="admin-grid">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>VIP Reserved/hr</label>
+                            <input type="number" id="cfg-vip-rate" class="form-input" style="padding: 0.4rem 0.5rem;" value="8" min="1">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0; display: flex; align-items: flex-end;">
+                            <button type="button" class="btn btn-outline" id="btn-save-pricing" style="padding: 0.45rem; font-size: 0.75rem;">Apply Prices</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+
+    </main>
+
+    <!-- --- FOOTER (AUDIT ACTIVITY LOG) --- -->
+    <footer>
+        <div class="log-header">
+            <span>Activity Timeline</span>
+            <span class="live-status">
+                <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--color-available); box-shadow: 0 0 6px var(--color-available);"></span>
+                System Status: Online
+            </span>
+        </div>
+        <div class="log-terminal" id="log-terminal-output">
+            <!-- Dynamically populated logging console -->
+            <div class="log-line system">
+                <span class="log-time">[13:09:03]</span>
+                <span class="log-text">SmartPark Pro Kernel Initialized. System stands ready.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- --- MODALS SECTION --- -->
+
+    <!-- 1. Slot Details Dynamic Card -->
+    <div class="modal-overlay" id="slot-details-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-slot-title">Parking Space Slot A1</h3>
+                <button class="modal-close" onclick="closeModal('slot-details-modal')">&times;</button>
+            </div>
+            
+            <div class="slot-details-grid">
+                <div class="detail-row">
+                    <span class="detail-label">Status</span>
+                    <span class="detail-value" id="modal-slot-status"><span class="status-badge available">Available</span></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Slot Type</span>
+                    <span class="detail-value" id="modal-slot-type">General Space</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Current Vehicle</span>
+                    <span class="detail-value" id="modal-slot-plate">--</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Driver/Owner</span>
+                    <span class="detail-value" id="modal-slot-driver">--</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Parking Duration</span>
+                    <span class="detail-value" id="modal-slot-duration">--</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Rate / Hour</span>
+                    <span class="detail-value" id="modal-slot-rate">$5.00/hr</span>
+                </div>
+            </div>
+
+            <!-- Action buttons context-dependent -->
+            <div id="modal-slot-actions" style="display: flex; gap: 0.75rem;">
+                <!-- Filled dynamically by JavaScript based on state -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Invoice Checkout Digital Receipt -->
+    <div class="modal-overlay" id="checkout-receipt-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title">Checkout Receipt</h3>
+                <button class="modal-close" onclick="closeModal('checkout-receipt-modal')">&times;</button>
+            </div>
+
+            <!-- The Paper Receipt -->
+            <div class="invoice-card">
+                <div class="invoice-header">
+                    <div class="invoice-logo">Smart<span>Park</span> Pro</div>
+                    <div class="invoice-subtitle">Receipt of Services</div>
+                </div>
+
+                <div class="invoice-body">
+                    <div class="invoice-row">
+                        <span class="invoice-label">Receipt Code:</span>
+                        <span class="invoice-value" id="rcpt-code">SP-5847-9205</span>
+                    </div>
+                    <div class="invoice-row">
+                        <span class="invoice-label">License Plate:</span>
+                        <span class="invoice-value" id="rcpt-plate">MH-12-AB-9999</span>
+                    </div>
+                    <div class="invoice-row">
+                        <span class="invoice-label">Owner Name:</span>
+                        <span class="invoice-value" id="rcpt-owner">John Smith</span>
+                    </div>
+                    <div class="invoice-row">
+                        <span class="invoice-label">Slot Utilized:</span>
+                        <span class="invoice-value" id="rcpt-slot">Slot B3 (VIP)</span>
+                    </div>
+                    <div class="invoice-row">
+                        <span class="invoice-label">Time Spent:</span>
+                        <span class="invoice-value" id="rcpt-duration">2.4 Hours</span>
+                    </div>
+                    <div class="invoice-row">
+                        <span class="invoice-label">Hourly Rate:</span>
+                        <span class="invoice-value" id="rcpt-rate">$8.00 / hr</span>
+                    </div>
+                    <div class="invoice-row total">
+                        <span class="invoice-label">Total Paid:</span>
+                        <span class="invoice-value" id="rcpt-total">$19.20</span>
+                    </div>
+                </div>
+
+                <!-- Stylized Barcode -->
+                <div class="invoice-barcode">
+                    <div class="barcode-lines">||||| | || ||||| ||| ||</div>
+                    <div class="barcode-text">THANK YOU FOR PARKING</div>
+                </div>
+            </div>
+
+            <!-- Submit Release button -->
+            <button class="btn btn-primary" id="btn-complete-checkout">
+                Confirm Payment & Open Barrier Gate
+            </button>
+        </div>
+    </div>
+
+    <!-- --- TOAST NOTIFICATIONS --- -->
+    <div id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
